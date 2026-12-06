@@ -1,132 +1,55 @@
-img {
-    pointer-events: none;
+:root {
+    color-scheme: dark;
+    --pad-size: clamp(56px, 10vw, 92px);
+    --gap: clamp(4px, 1vw, 10px);
+    --glass: rgba(13, 18, 23, 0.72);
+    --line: rgba(255, 255, 255, 0.28);
 }
 
-.controls {
-    height: 200px;
-    width: 200px;
-    /*background-color: transparent;*/
-    /*border: 3px solid seagreen;*/
+* { box-sizing: border-box; }
+html, body, .robot-ui, .camera-stage { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { background: #101418; font-family: Arial, sans-serif; touch-action: none; user-select: none; }
+.camera-stage { position: relative; background: #050607; }
+#video { display: block; width: 100vw; height: 100vh; height: 100svh; object-fit: cover; object-position: center; pointer-events: none; }
 
+.status-panel {
+    position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%;
+    display: flex; gap: 6px; transform: translateX(-50%); padding: 6px 10px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--glass);
+    color: #dce8ea; font-size: clamp(10px, 1.7vw, 15px); white-space: nowrap;
+}
+.status-panel span + span::before { content: "·"; margin-right: 6px; color: #79c7b0; }
+
+.control-pad {
+    position: absolute; bottom: max(18px, env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: repeat(3, var(--pad-size)); grid-template-rows: repeat(3, var(--pad-size));
+    gap: var(--gap); padding: 7px; border: 1px solid var(--line); border-radius: 24px;
+    background: var(--glass); backdrop-filter: blur(5px);
+}
+.drive-control { left: max(14px, env(safe-area-inset-left)); }
+.camera-control { right: max(14px, env(safe-area-inset-right)); }
+.pad-button {
+    border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 18px;
+    background: rgba(61, 78, 83, 0.82); color: #f1ffff;
+    font-size: clamp(22px, 4vw, 36px); font-weight: bold; -webkit-tap-highlight-color: transparent;
+}
+.pad-button:active, .pad-button.active { background: #79a99b; color: #07110f; }
+.pad-up { grid-column: 2; grid-row: 1; }
+.pad-left { grid-column: 1; grid-row: 2; }
+.pad-stop { grid-column: 2; grid-row: 2; background: rgba(200, 229, 139, 0.86); color: #172017; }
+.pad-right { grid-column: 3; grid-row: 2; }
+.pad-down { grid-column: 2; grid-row: 3; }
+
+.toolbar { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); display: flex; gap: 7px; }
+.toolbar-button {
+    min-width: 64px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px;
+    background: var(--glass); color: #fff; font-size: 12px; text-align: center; text-decoration: none;
 }
 
-.ctrl {
-    border-radius: 30px;
-    background-color: #88a198;
-    border: 2px solid black;
-    outline: 0;
-    outline-offset: 0;
+@media (orientation: portrait) {
+    body::before {
+        content: "Поверніть телефон горизонтально"; position: fixed; z-index: 10; inset: 0;
+        display: grid; place-items: center; padding: 24px; background: #101418;
+        color: #fff; font-size: 24px; text-align: center;
+    }
 }
-
-#speed {
-    height: 204px;
-    width: 217px;
-    vertical-align: text-bottom;
-    font-size: 170px;
-    font-family: 'Ubuntu', 'Lucida Grande', 'Lucida Sans Unicode', 'Geneva', 'Verdana', sans-serif;
-    color: red;
-    /*border: 3px solid seagreen;*/
-    background-color: #c8e58b;
-}
-
-#video {
-    border-radius: 30px;
-    height: 714px;
-    width: 920px;
-}
-
-.controls_view {
-    padding-top: 20px;
-}
-
-
-.sensors {
-    padding-left: 5px;
-    padding-top: 5px;
-    padding-right: 5px;
-    display: table;
-    width: 98%;
-    table-layout: fixed;
-    font-size: 60px;
-    font-family: 'Ubuntu', 'Lucida Grande', 'Lucida Sans Unicode', 'Geneva', 'Verdana', sans-serif;
-}
-
-.column {
-    border-radius: 10px;
-    display: table-cell;
-    background-color: #c8e58b;
-    border: 2px solid #000000;
-}
-.bot_control {
-    width: 300px;
-    background-color: green;
-    color: white;
-    /*padding: 15px 32px;*/
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 60px;
-    margin: 10px 25px;
-    border: 2px solid #000000;
-    border-radius: 10px;
-    padding: 0;
-    font-family: 'Ubuntu', 'Lucida Grande', 'Lucida Sans Unicode', 'Geneva', 'Verdana', sans-serif;
-
-}
-
-.absolute {
-  position: absolute;
-  width: 100%;
-  bottom: 15px;
-}
-
-
-
-[class^="btn"] {
-    background-color: Transparent;
-    border: none;
-    cursor: pointer;
-    height: 220px;
-    width: 270px;
-    outline: 0;
-    outline-offset: 0;
-}
-
-
-.container {position: relative;}
-.container .btn_right {
-    position: absolute;
-    bottom: 252px; /*your button position*/
-    right: 10px; /*your button position*/
-}
-
-
-.container .btn_left {
-    position: absolute;
-    bottom: 252px; /*your button position*/
-    left: 10px; /*your button position*/
-}
-
-.container .btn_top {
-    position: absolute;
-    top: 5px;
-    left: 332px;
-}
-
-.container .btn_bottom {
-    position: absolute;
-    left: 332px;
-    bottom: 10px;
-}
-
-.container .btn_center {
-    position: absolute;
-    left: 332px;
-    bottom: 252px;
-}
-
-
-body {
-    background-color: darkgrey;
-}
-
