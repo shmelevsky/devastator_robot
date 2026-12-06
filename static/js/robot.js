@@ -18,6 +18,7 @@ function bindHold(id, onStart, onEnd) {
         event.preventDefault();
         button.setPointerCapture(event.pointerId);
         button.classList.add('active');
+        requestLandscapeFullscreen();
         onStart();
     });
     button.addEventListener('pointerup', release);
@@ -25,15 +26,105 @@ function bindHold(id, onStart, onEnd) {
     button.addEventListener('lostpointercapture', release);
 }
 
+function bindJoystick(joystickId, stickId, directions, onRelease, onCenter, onMove) {
+    var joystick = document.getElementById(joystickId);
+    var stick = document.getElementById(stickId);
+    if (!joystick || !stick) return;
+    var activeDirection = null;
+    var moved = false;
+    var pressed = false;
+    var radius = 0;
+    var lastMoveAt = 0;
+
+    function resetStick() {
+        if (!pressed) return;
+        pressed = false;
+        stick.style.transform = 'translate(-50%, -50%)';
+        stick.classList.remove('active');
+        activeDirection = null;
+        if (moved) onRelease();
+        else if (onCenter) onCenter();
+        moved = false;
+    }
+
+    stick.addEventListener('pointerdown', function(event) {
+        event.preventDefault();
+        pressed = true;
+        moved = false;
+        activeDirection = null;
+        stick.setPointerCapture(event.pointerId);
+        stick.classList.add('active');
+        radius = joystick.clientWidth * 0.30;
+        requestLandscapeFullscreen();
+    });
+    stick.addEventListener('pointermove', function(event) {
+        if (!stick.hasPointerCapture(event.pointerId)) return;
+        event.preventDefault();
+        var rect = joystick.getBoundingClientRect();
+        var dx = event.clientX - (rect.left + rect.width / 2);
+        var dy = event.clientY - (rect.top + rect.height / 2);
+        var distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance > 8) moved = true;
+        var scale = distance > radius ? radius / distance : 1;
+        var limitedX = dx * scale;
+        var limitedY = dy * scale;
+        stick.style.transform = 'translate(calc(-50% + ' + limitedX + 'px), calc(-50% + ' + limitedY + 'px))';
+        if (distance < 12) return;
+        if (onMove) {
+            var now = Date.now();
+            if (now - lastMoveAt >= 40) {
+                lastMoveAt = now;
+                onMove(limitedX / radius, -limitedY / radius);
+            }
+            return;
+        }
+        var direction = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? directions.left : directions.right) : (dy < 0 ? directions.up : directions.down);
+        if (direction !== activeDirection) {
+            activeDirection = direction;
+            request(direction);
+        }
+    });
+    stick.addEventListener('pointerup', resetStick);
+    stick.addEventListener('pointercancel', resetStick);
+    stick.addEventListener('lostpointercapture', resetStick);
+}
+
+function driveJoystick(x, y) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/drive', true);
+    xhr.setRequestHeader('Content-Type', 'application/json; charset=utf-8');
+    xhr.send(JSON.stringify({x: x, y: y}));
+}
+
+function requestLandscapeFullscreen() {
+    if (window.matchMedia('(orientation: landscape)').matches && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().then(function() {
+            if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('landscape').catch(function() {});
+            }
+        }).catch(function() {});
+    }
+}
+
+function toggleFullscreen() {
+    if (document.fullscreenElement) {
+        document.exitFullscreen().catch(function() {});
+    } else if (document.documentElement.requestFullscreen) {
+        requestLandscapeFullscreen();
+        if (!window.matchMedia('(orientation: landscape)').matches) {
+            document.documentElement.requestFullscreen().catch(function() {});
+        }
+    }
+}
+
 function init() {
-    bindHold('forward', forward, stop);
-    bindHold('left', left, stop);
-    bindHold('right', right, stop);
-    bindHold('backward', backward, stop);
-    bindHold('servo_r', servo_r, servo_s);
-    bindHold('servo_l', servo_l, servo_s);
-    bindHold('servo_u', servo_u, servo_s);
-    bindHold('servo_d', servo_d, servo_s);
+    window.addEventListener('orientationchange', requestLandscapeFullscreen);
+    bindJoystick('drive-joystick', 'drive-stick', {
+        up: '/forward', down: '/backward', left: '/left', right: '/right'
+    }, stop, null, driveJoystick);
+    bindJoystick('camera-joystick', 'camera-stick', {
+        up: '/servo_u', down: '/servo_d', left: '/servo_l', right: '/servo_r'
+    }, servo_s, servo_m);
 
     get_cur_speed();
     get_cur_color();
