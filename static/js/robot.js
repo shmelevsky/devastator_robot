@@ -18,6 +18,7 @@ function bindHold(id, onStart, onEnd) {
         event.preventDefault();
         button.setPointerCapture(event.pointerId);
         button.classList.add('active');
+        requestLandscapeFullscreen();
         onStart();
     });
     button.addEventListener('pointerup', release);
@@ -25,7 +26,29 @@ function bindHold(id, onStart, onEnd) {
     button.addEventListener('lostpointercapture', release);
 }
 
+function requestLandscapeFullscreen() {
+    if (window.matchMedia('(orientation: landscape)').matches && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().then(function() {
+            if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('landscape').catch(function() {});
+            }
+        }).catch(function() {});
+    }
+}
+
+function toggleFullscreen() {
+    if (document.fullscreenElement) {
+        document.exitFullscreen().catch(function() {});
+    } else if (document.documentElement.requestFullscreen) {
+        requestLandscapeFullscreen();
+        if (!window.matchMedia('(orientation: landscape)').matches) {
+            document.documentElement.requestFullscreen().catch(function() {});
+        }
+    }
+}
+
 function init() {
+    window.addEventListener('orientationchange', requestLandscapeFullscreen);
     bindHold('forward', forward, stop);
     bindHold('left', left, stop);
     bindHold('right', right, stop);
