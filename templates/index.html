@@ -16,22 +16,19 @@
           <span id="ping">--</span><span id="distance">--</span>
           <span id="voltage">--</span><span id="current">--</span>
         </div>
-        <div class="drive-control control-pad" aria-label="Drive controls">
-          <button class="pad-button pad-up" id="forward" aria-label="Forward">▲</button>
-          <button class="pad-button pad-left" id="left" aria-label="Turn left">◀</button>
-          <button class="pad-button pad-stop" id="speed" onclick="speed_changer()" aria-label="Change speed">1</button>
-          <button class="pad-button pad-right" id="right" aria-label="Turn right">▶</button>
-          <button class="pad-button pad-down" id="backward" aria-label="Reverse">▼</button>
+        <div class="drive-control control-pad joystick" id="drive-joystick" aria-label="Drive joystick">
+          <span class="joystick-arrow arrow-up">▲</span><span class="joystick-arrow arrow-left">◀</span>
+          <span class="joystick-arrow arrow-right">▶</span><span class="joystick-arrow arrow-down">▼</span>
+          <button class="joystick-stick" id="drive-stick" aria-label="Drive stick"></button>
         </div>
-        <div class="camera-control control-pad" aria-label="Camera controls">
-          <button class="pad-button pad-up" id="servo_u" aria-label="Camera up">▲</button>
-          <button class="pad-button pad-left" id="servo_l" aria-label="Camera left">◀</button>
-          <button class="pad-button pad-stop" id="servo_m" onclick="servo_m()" aria-label="Center camera">●</button>
-          <button class="pad-button pad-right" id="servo_r" aria-label="Camera right">▶</button>
-          <button class="pad-button pad-down" id="servo_d" aria-label="Camera down">▼</button>
+        <div class="camera-control control-pad joystick" id="camera-joystick" aria-label="Camera joystick">
+          <span class="joystick-arrow arrow-up">▲</span><span class="joystick-arrow arrow-left">◀</span>
+          <span class="joystick-arrow arrow-right">▶</span><span class="joystick-arrow arrow-down">▼</span>
+          <button class="joystick-stick" id="camera-stick" aria-label="Camera stick"></button>
         </div>
         <div class="toolbar">
           <button class="toolbar-button" onclick="toggleFullscreen()" id="fullscreen" aria-label="Toggle fullscreen">⛶</button>
+          <button class="toolbar-button speed-button" onclick="speed_changer()" id="speed" aria-label="Change speed">1</button>
           <a href="/power" class="toolbar-button">power</a>
           <button class="toolbar-button" onclick="set_color()" id="set_color">color</button>
         </div>

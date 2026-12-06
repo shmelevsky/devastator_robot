@@ -26,23 +26,28 @@ body { background: #101418; font-family: Arial, sans-serif; touch-action: none; 
     background: var(--glass); box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.07), 0 2px 12px rgba(0, 0, 0, 0.16);
     backdrop-filter: blur(2px);
 }
+.joystick { isolation: isolate; }
 .drive-control { left: max(14px, env(safe-area-inset-left)); }
 .camera-control { right: max(14px, env(safe-area-inset-right)); }
-.pad-button {
-    border: 0; border-radius: 50%; background: transparent; color: rgba(242, 250, 250, 0.72);
-    font-size: clamp(22px, 4vw, 36px); font-weight: bold; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
-    -webkit-tap-highlight-color: transparent;
+.joystick::before {
+    content: ""; position: absolute; inset: 22%; z-index: -1; border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.04);
 }
-.pad-button:active, .pad-button.active { background: rgba(255, 255, 255, 0.24); color: #fff; }
-.pad-up { grid-column: 2; grid-row: 1; }
-.pad-left { grid-column: 1; grid-row: 2; }
-.pad-stop {
-    grid-column: 2; grid-row: 2; width: 74%; height: 74%; justify-self: center; align-self: center;
-    border: 2px solid rgba(255, 255, 255, 0.20); background: rgba(12, 18, 20, 0.30); color: rgba(255, 255, 255, 0.72);
-    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.06);
+.joystick-arrow {
+    position: absolute; color: rgba(245, 250, 250, 0.58); font-size: clamp(18px, 3vw, 28px);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); pointer-events: none;
 }
-.pad-right { grid-column: 3; grid-row: 2; }
-.pad-down { grid-column: 2; grid-row: 3; }
+.arrow-up { top: 12%; left: 50%; transform: translateX(-50%); }
+.arrow-left { top: 50%; left: 12%; transform: translateY(-50%); }
+.arrow-right { top: 50%; right: 12%; transform: translateY(-50%); }
+.arrow-down { bottom: 12%; left: 50%; transform: translateX(-50%); }
+.joystick-stick {
+    position: absolute; top: 50%; left: 50%; width: 34%; height: 34%; z-index: 2;
+    transform: translate(-50%, -50%); border: 2px solid rgba(255, 255, 255, 0.28); border-radius: 50%;
+    background: rgba(12, 18, 20, 0.28); box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.22);
+    touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.joystick-stick.active { background: rgba(255, 255, 255, 0.34); border-color: rgba(255, 255, 255, 0.55); }
 
 .toolbar { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); display: flex; gap: 7px; }
 .toolbar-button {
@@ -50,6 +55,7 @@ body { background: #101418; font-family: Arial, sans-serif; touch-action: none; 
     background: var(--glass); color: rgba(255, 255, 255, 0.86); font-size: 12px; text-align: center; text-decoration: none;
 }
 .toolbar button { font: inherit; }
+.speed-button { min-width: 54px; }
 
 @media (orientation: portrait) {
     body::before {
