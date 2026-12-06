@@ -26,7 +26,7 @@ function bindHold(id, onStart, onEnd) {
     button.addEventListener('lostpointercapture', release);
 }
 
-function bindJoystick(joystickId, stickId, directions, onRelease, onCenter) {
+function bindJoystick(joystickId, stickId, directions, onRelease, onCenter, onMove) {
     var joystick = document.getElementById(joystickId);
     var stick = document.getElementById(stickId);
     if (!joystick || !stick) return;
@@ -34,6 +34,7 @@ function bindJoystick(joystickId, stickId, directions, onRelease, onCenter) {
     var moved = false;
     var pressed = false;
     var radius = 0;
+    var lastMoveAt = 0;
 
     function resetStick() {
         if (!pressed) return;
@@ -65,8 +66,18 @@ function bindJoystick(joystickId, stickId, directions, onRelease, onCenter) {
         var distance = Math.sqrt(dx * dx + dy * dy);
         if (distance > 8) moved = true;
         var scale = distance > radius ? radius / distance : 1;
-        stick.style.transform = 'translate(calc(-50% + ' + (dx * scale) + 'px), calc(-50% + ' + (dy * scale) + 'px))';
+        var limitedX = dx * scale;
+        var limitedY = dy * scale;
+        stick.style.transform = 'translate(calc(-50% + ' + limitedX + 'px), calc(-50% + ' + limitedY + 'px))';
         if (distance < 12) return;
+        if (onMove) {
+            var now = Date.now();
+            if (now - lastMoveAt >= 40) {
+                lastMoveAt = now;
+                onMove(limitedX / radius, -limitedY / radius);
+            }
+            return;
+        }
         var direction = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? directions.left : directions.right) : (dy < 0 ? directions.up : directions.down);
         if (direction !== activeDirection) {
             activeDirection = direction;
@@ -76,6 +87,13 @@ function bindJoystick(joystickId, stickId, directions, onRelease, onCenter) {
     stick.addEventListener('pointerup', resetStick);
     stick.addEventListener('pointercancel', resetStick);
     stick.addEventListener('lostpointercapture', resetStick);
+}
+
+function driveJoystick(x, y) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/drive', true);
+    xhr.setRequestHeader('Content-Type', 'application/json; charset=utf-8');
+    xhr.send(JSON.stringify({x: x, y: y}));
 }
 
 function requestLandscapeFullscreen() {
@@ -103,7 +121,7 @@ function init() {
     window.addEventListener('orientationchange', requestLandscapeFullscreen);
     bindJoystick('drive-joystick', 'drive-stick', {
         up: '/forward', down: '/backward', left: '/left', right: '/right'
-    }, stop, null);
+    }, stop, null, driveJoystick);
     bindJoystick('camera-joystick', 'camera-stick', {
         up: '/servo_u', down: '/servo_d', left: '/servo_l', right: '/servo_r'
     }, servo_s, servo_m);

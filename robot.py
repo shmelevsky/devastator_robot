@@ -214,6 +214,24 @@ def stop():
     return Response(status=200)
 
 
+@app.route('/drive', methods=['POST'])
+def drive():
+    """Mix virtual-joystick X/Y into independent tracked-drive speeds."""
+    data = request.get_json(silent=True) or {}
+    try:
+        x = max(-1.0, min(1.0, float(data.get('x', 0))))
+        y = max(-1.0, min(1.0, float(data.get('y', 0))))
+    except (TypeError, ValueError):
+        return Response(status=400)
+
+    # Positive Y drives forward; positive X turns right.
+    left = y + x
+    right = y - x
+    scale = max(1.0, abs(left), abs(right))
+    robot.value = (speed * left / scale, speed * right / scale)
+    return Response(status=200)
+
+
 @app.route('/get_ping', methods=['POST'])
 def get_ping():
     if request.method == 'POST':
