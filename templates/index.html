@@ -1,49 +1,40 @@
 <!DOCTYPE html>
-<html leng="en">
+<html lang="en">
   <head>
-      <title>devastator</title>
-      <meta name="viewport" content="width=device-width, initial-scale=0.38, maximum-scale=0.38" charset="UTF-8">
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+      <meta name="theme-color" content="#101418">
+      <title>Devastator</title>
       <link href="/static/css/main.css" rel="stylesheet">
-      <script src="/static/js/robot.js"></script>
+      <script src="/static/js/robot.js" defer></script>
   </head>
   <body onload="init()">
-    <div id="web_dist" align="center">
-        <div class="container">
-<!--            <img id="video" alt="" src="/static/images/1234.jpg">-->
-	    <img id="video" alt="" src="http://192.168.88.241:8000/stream.mjpg">
-            <button class="btn_right"  id ="servo_r"></button>
-            <button class="btn_left" id="servo_l"></button>
-            <button class="btn_top" id="servo_u"></button>
-            <button class="btn_bottom" id="servo_d"></button>
-            <button class="btn_center" onclick="servo_m()"></button>
-
-
+    <main class="robot-ui">
+      <section class="camera-stage" aria-label="Robot camera">
+        <img id="video" alt="Robot camera stream" src="http://192.168.88.241:8000/stream.mjpg">
+        <div class="status-panel" aria-live="polite">
+          <span id="ping">--</span><span id="distance">--</span>
+          <span id="voltage">--</span><span id="current">--</span>
         </div>
-        <div class="sensors" align="center">
-            <div class="column" id="ping"></div>
-            <div class="column" id="distance"></div>
+        <div class="drive-control control-pad" aria-label="Drive controls">
+          <button class="pad-button pad-up" id="forward" aria-label="Forward">▲</button>
+          <button class="pad-button pad-left" id="left" aria-label="Turn left">◀</button>
+          <button class="pad-button pad-stop" id="speed" onclick="speed_changer()" aria-label="Change speed">1</button>
+          <button class="pad-button pad-right" id="right" aria-label="Turn right">▶</button>
+          <button class="pad-button pad-down" id="backward" aria-label="Reverse">▼</button>
         </div>
-        <div class="sensors" align="center">
-            <div class="column" id="voltage"></div>
-            <div class="column" id="current"></div>
+        <div class="camera-control control-pad" aria-label="Camera controls">
+          <button class="pad-button pad-up" id="servo_u" aria-label="Camera up">▲</button>
+          <button class="pad-button pad-left" id="servo_l" aria-label="Camera left">◀</button>
+          <button class="pad-button pad-stop" id="servo_m" onclick="servo_m()" aria-label="Center camera">●</button>
+          <button class="pad-button pad-right" id="servo_r" aria-label="Camera right">▶</button>
+          <button class="pad-button pad-down" id="servo_d" aria-label="Camera down">▼</button>
         </div>
-    </div>
-    <div class="controls_view">
-        <div align="middle">
-            <button class="ctrl" id="forward"><img class="controls" alt="" src="/static/images/forward.png"></button>
+        <div class="toolbar">
+          <a href="/power" class="toolbar-button">power</a>
+          <button class="toolbar-button" onclick="set_color()" id="set_color">color</button>
         </div>
-        <div align="middle">
-            <button class="ctrl" id="left"><img class="controls" alt="" src="/static/images/left.png"></button>
-            <button class="ctrl" onclick="speed_changer()" id="speed"></button>
-            <button class="ctrl" id="right"><img class="controls" alt="" src="/static/images/right.png"></button>
-        </div>
-        <div align="middle">
-            <button class="ctrl" id="backward"><img class="controls" alt="" src="/static/images/reverse.png"></button>
-        </div>
-    </div>
-    <div align="center" class="absolute">
-        <a href="/power" class="bot_control">power</a>
-        <button class="bot_control" onclick="set_color()" id="set_color">color</button>
-    </div>
+      </section>
+    </main>
   </body>
 </html>

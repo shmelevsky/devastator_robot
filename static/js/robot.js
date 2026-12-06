@@ -1,36 +1,39 @@
 var xmlhttp;
 
-xmlhttp=new XMLHttpRequest();
+function request(url) {
+    xmlhttp = new XMLHttpRequest();
+    xmlhttp.open("GET", url, true);
+    xmlhttp.send();
+}
+
+function bindHold(id, onStart, onEnd) {
+    var button = document.getElementById(id);
+    if (!button) return;
+    var release = function(event) {
+        if (event) event.preventDefault();
+        button.classList.remove('active');
+        onEnd();
+    };
+    button.addEventListener('pointerdown', function(event) {
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        button.classList.add('active');
+        onStart();
+    });
+    button.addEventListener('pointerup', release);
+    button.addEventListener('pointercancel', release);
+    button.addEventListener('lostpointercapture', release);
+}
+
 function init() {
-    var button_forward = document.getElementById("forward");
-    button_forward.addEventListener("touchstart", forward, false);
-    button_forward.addEventListener("touchend", stop, false);
-    var button_left = document.getElementById("left");
-    button_left.addEventListener("touchstart", left, false);
-    button_left.addEventListener("touchend", stop, false);
-    var button_right = document.getElementById("right");
-    button_right.addEventListener("touchstart", right, false);
-    button_right.addEventListener("touchend", stop, false);
-    var button_backward = document.getElementById("backward");
-    button_backward.addEventListener("touchstart", backward, false);
-    button_backward.addEventListener("touchend", stop, false);
-
-
-    var servo_right = document.getElementById("servo_r");
-    servo_right.addEventListener("touchstart", servo_r, false);
-    servo_right.addEventListener("touchend", servo_s, false);
-
-    var servo_left = document.getElementById("servo_l");
-    servo_left.addEventListener("touchstart", servo_l, false);
-    servo_left.addEventListener("touchend", servo_s, false);
-
-    var servo_up = document.getElementById("servo_u");
-    servo_up.addEventListener("touchstart", servo_u, false);
-    servo_up.addEventListener("touchend", servo_s, false);
-
-    var servo_down = document.getElementById("servo_d");
-    servo_down.addEventListener("touchstart", servo_d, false);
-    servo_down.addEventListener("touchend", servo_s, false);
+    bindHold('forward', forward, stop);
+    bindHold('left', left, stop);
+    bindHold('right', right, stop);
+    bindHold('backward', backward, stop);
+    bindHold('servo_r', servo_r, servo_s);
+    bindHold('servo_l', servo_l, servo_s);
+    bindHold('servo_u', servo_u, servo_s);
+    bindHold('servo_d', servo_d, servo_s);
 
     get_cur_speed();
     get_cur_color();
@@ -44,55 +47,44 @@ function init() {
 
 }
 function forward() {
-    xmlhttp.open("GET","/forward",true);
-    xmlhttp.send();
+    request('/forward');
 }
 function left() {
-    xmlhttp.open("GET", "/left", true);
-    xmlhttp.send();
+    request('/left');
 }
 function right() {
-    xmlhttp.open("GET", "/right", true);
-    xmlhttp.send();
+    request('/right');
 }
 function backward() {
-    xmlhttp.open("GET", "/backward", true);
-    xmlhttp.send();
+    request('/backward');
 }
 function stop() {
-    xmlhttp.open("GET","/stop", true);
-    xmlhttp.send();
+    request('/stop');
 }
 
 
 function servo_r() {
-    xmlhttp.open("GET","/servo_r", true);
-    xmlhttp.send();
+    request('/servo_r');
 }
 
 function servo_l() {
-    xmlhttp.open("GET","/servo_l", true);
-    xmlhttp.send();
+    request('/servo_l');
 }
 
 function servo_u() {
-    xmlhttp.open("GET","/servo_u", true);
-    xmlhttp.send();
+    request('/servo_u');
 }
 
 function servo_d() {
-    xmlhttp.open("GET","/servo_d", true);
-    xmlhttp.send();
+    request('/servo_d');
 }
 
 function servo_s() {
-    xmlhttp.open("GET","/servo_s", true);
-    xmlhttp.send();
+    request('/servo_s');
 }
 
 function servo_m() {
-    xmlhttp.open("GET","/servo_m",true);
-    xmlhttp.send();
+    request('/servo_m');
 }
 
 
