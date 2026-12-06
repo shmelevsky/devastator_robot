@@ -53,10 +53,10 @@ for i in range(180):
 
 for i in range(180):
     servo12.angle = i
-    time.sleep(0.03)
+    time.sleep(0.001)
 for i in range(180):
     servo12.angle = 180 - i
-    time.sleep(0.03)
+    time.sleep(0.001)
 
 
 # You can also specify the movement fractionally.

@@ -37,10 +37,10 @@ class ServoMotion:
         self.pca.frequency = 50
         self.servo_h = servo.Servo(self.pca.channels[7])
         self.servo_v = servo.Servo(self.pca.channels[12])
-        self.servo_h.set_pulse_width_range(500, 2300)
-        self.servo_v.set_pulse_width_range(520, 1730)
-        self.servo_h.angle = 90
-        self.servo_v.angle = 140
+        self.servo_h.set_pulse_width_range(510, 2300)
+        self.servo_v.set_pulse_width_range(520, 1780)
+        self.servo_h.angle = 80
+        self.servo_v.angle = 160
         self.stop = False
 
 
@@ -65,14 +65,14 @@ class ServoMotion:
         if direction in ('left', 'down'):
             for angle in range(int(serv.angle), 180):
                 serv.angle = angle
-                sleep(0.005)
+                sleep(0.003)
                 if self.stop:
                     break
         if direction in ('right', 'up'):
             cur_position = int(serv.angle) 
             for angle in range(cur_position):
                 serv.angle = cur_position - angle
-                sleep(0.005)
+                sleep(0.003)
                 if self.stop:
                     break
 
