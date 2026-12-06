@@ -1,6 +1,6 @@
 :root {
     color-scheme: dark;
-    --pad-size: clamp(54px, 9vw, 88px);
+    --pad-size: clamp(42px, 6vw, 64px);
     --glass: rgba(13, 18, 23, 0.18);
     --line: rgba(255, 255, 255, 0.22);
 }
@@ -21,8 +21,8 @@ body { background: #101418; font-family: Arial, sans-serif; touch-action: none; 
 
 .control-pad {
     position: absolute; bottom: max(18px, env(safe-area-inset-bottom));
-    display: grid; grid-template-columns: repeat(3, var(--pad-size)); grid-template-rows: repeat(3, var(--pad-size));
-    gap: 0; padding: 8px; border: 2px solid rgba(255, 255, 255, 0.20); border-radius: 50%;
+    width: calc(var(--pad-size) * 3 + 16px); height: calc(var(--pad-size) * 3 + 16px);
+    display: block; padding: 8px; border: 2px solid rgba(255, 255, 255, 0.20); border-radius: 50%;
     background: var(--glass); box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.07), 0 2px 12px rgba(0, 0, 0, 0.16);
     backdrop-filter: blur(2px);
 }
